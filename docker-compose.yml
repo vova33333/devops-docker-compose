@@ -1,17 +1,21 @@
-version: '3.8'
-
 services:
   web:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     ports:
       - "8095:80"
     volumes:
-      - ./html:/usr/share/nginx/html
+      - ./html:/usr/share/nginx/html:ro
+    restart: unless-stopped
 
   db:
-    image: postgres:alpine
+    image: postgres:16-alpine
     environment:
-      POSTGRES_PASSWORD: mysecretpassword
-      POSTGRES_DB: devops_db
-    ports:
-      - "5433:5432"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задай пароль в .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
